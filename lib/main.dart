@@ -1,6 +1,7 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 
 void main() {
   runApp(const LearnerRecognitionApp());
@@ -237,8 +238,30 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   }
 }
 
-class ScannerPlaceholder extends StatelessWidget {
+class ScannerPlaceholder extends StatefulWidget {
   const ScannerPlaceholder({super.key});
+
+  @override
+  State<ScannerPlaceholder> createState() => _ScannerPlaceholderState();
+}
+
+class _ScannerPlaceholderState extends State<ScannerPlaceholder> {
+  late final MobileScannerController cameraController;
+
+  @override
+  void initState() {
+    super.initState();
+    cameraController = MobileScannerController(
+      detectionSpeed: DetectionSpeed.noDuplicates,
+      facing: CameraFacing.back,
+    );
+  }
+
+  @override
+  void dispose() {
+    cameraController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -315,29 +338,37 @@ class ScannerPlaceholder extends StatelessWidget {
 
                         SizedBox(height: compact ? 20 : 30),
 
+                        
                         Container(
                           width: frameSize,
                           height: frameSize,
+                          clipBehavior: Clip.antiAlias,
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.25),
                             borderRadius: BorderRadius.circular(24),
                             border: Border.all(color: Colors.white54, width: 2),
                           ),
                           child: Stack(
-                            alignment: Alignment.center,
+                            fit: StackFit.expand,
                             children: [
-                              Icon(
-                                Icons.qr_code_scanner,
-                                size: compact ? 75 : 100,
-                                color: Colors.white70,
+                              MobileScanner(
+                                controller: cameraController,
+                                errorBuilder: (context, error) {
+                                  return Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(12),
+                                      child: Text(
+                                        'Camera unavailable: ${error.errorCode}',
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(color: Colors.white),
+                                      ),
+                                    ),
+                                  );
+                                },
                               ),
                               Positioned(top: 18, left: 18, child: _corner()),
                               Positioned(top: 18, right: 18, child: _corner()),
-                              Positioned(
-                                bottom: 18,
-                                left: 18,
-                                child: _corner(),
-                              ),
+                              Positioned(bottom: 18, left: 18, child: _corner()),
                               Positioned(
                                 bottom: 18,
                                 right: 18,
